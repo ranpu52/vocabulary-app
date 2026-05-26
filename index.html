@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>単語帳アプリ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f6fb;
+      color: #222;
+    }
+
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #666;
+    }
+
+    .card,
+    .form-card,
+    .list-card,
+    .file-card,
+    .test-start-card,
+    .test-card,
+    .result-card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .flashcard,
+    .test-main {
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .label {
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 10px;
+    }
+
+    .level-badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #e8ecf5;
+      color: #333;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .word,
+    .test-word {
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .meaning,
+    .test-answer {
+      font-size: 24px;
+      color: #444;
+      min-height: 34px;
+      word-break: break-word;
+    }
+
+    .controls,
+    .form-row,
+    .file-row,
+    .toolbar,
+    .test-controls,
+    .judge-row,
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .file-row,
+    .toolbar,
+    .test-controls,
+    .judge-row,
+    .result-actions {
+      margin-top: 12px;
+    }
+
+    .test-controls,
+    .judge-row,
+    .result-actions {
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 15px;
+      cursor: pointer;
+      background: #2f6fed;
+      color: white;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.9;
+    }
+
+    button.secondary {
+      background: #e8ecf5;
+      color: #222;
+    }
+
+    button.correct {
+      background: #16a34a;
+    }
+
+    button.wrong {
+      background: #ef4444;
+    }
+
+    button.danger {
+      background: #ef4444;
+    }
+
+    input,
+    select,
+    textarea {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid #d5d9e5;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 16px;
+      background: white;
+    }
+
+    input[type="file"] {
+      padding: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.6;
+      font-family: inherit;
+    }
+
+    .bulk-box {
+      margin-top: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    code {
+      background: #f1f3f8;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    li:last-child {
+      border-bottom: none;
+    }
+
+    .item-word {
+      font-weight: 800;
+    }
+
+    .item-meaning {
+      color: #666;
+      font-size: 14px;
+      margin-top: 3px;
+    }
+
+    .item-level,
+    .mistake-count {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 12px;
+      color: #555;
+      background: #f1f3f8;
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+
+    .mistake-count {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 800;
+    }
+
+    .streak-count {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 12px;
+      color: #166534;
+      background: #dcfce7;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-weight: 800;
+    }
+
+    .compact-list li {
+      padding: 9px 0;
+      align-items: center;
+    }
+
+    .compact-mistake-row {
+      display: grid;
+      grid-template-columns: minmax(130px, 1fr) auto;
+      gap: 8px 12px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .compact-word-block {
+      min-width: 0;
+    }
+
+    .compact-word-block .item-word {
+      display: inline;
+      margin-right: 8px;
+    }
+
+    .compact-word-block .item-meaning {
+      display: inline;
+      color: #555;
+    }
+
+    .compact-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mistake-folder {
+      margin: 10px 0;
+    }
+
+    .mistake-folder-button {
+      width: 100%;
+      border-radius: 14px;
+      background: #f1f3f8;
+      color: #222;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .mistake-folder-button:hover {
+      transform: none;
+    }
+
+    .mistake-list-wrapper.collapsed {
+      display: none;
+    }
+
+    .empty {
+      color: #777;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .stats,
+    .test-stats {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      color: #666;
+      font-size: 14px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .test-screen,
+    .result-screen {
+      display: none;
+    }
+
+    body.test-mode .normal-content {
+      display: none;
+    }
+
+    body.test-mode .test-screen.active,
+    body.test-mode .result-screen.active {
+      display: block;
+    }
+
+    .test-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .progress-box {
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      color: #555;
+      font-weight: 700;
+    }
+
+    .result-score {
+      text-align: center;
+      font-size: 38px;
+      font-weight: 900;
+      margin: 10px 0;
+    }
+
+    .result-summary {
+      text-align: center;
+      color: #555;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 520px) {
+      .word,
+      .test-word {
+        font-size: 34px;
+      }
+
+      .meaning,
+      .test-answer {
+        font-size: 21px;
+      }
+
+      button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="normal-content">
+      <header>
+        <h1>単語帳アプリ</h1>
+        <p class="subtitle">英単語を追加して、カード形式で暗記しよう</p>
+      </header>
+
+      <section class="card">
+        <div class="flashcard">
+          <div class="label" id="cardLabel">単語</div>
+          <div class="level-badge" id="levelDisplay">レベル</div>
+          <div class="word" id="wordDisplay">Hello</div>
+          <div class="meaning" id="meaningDisplay">意味を表示ボタンで確認</div>
+        </div>
+
+        <div class="controls">
+          <button id="showMeaningBtn">意味を表示</button>
+          <button class="secondary" id="speakCurrentBtn">発音を聞く</button>
+          <button class="secondary" id="nextBtn">次の単語</button>
+          <button class="secondary" id="shuffleBtn">シャッフル</button>
+        </div>
+
+        <div class="toolbar">
+          <select id="levelFilter">
+            <option value="all">すべてのレベル</option>
+            <option value="英検2級">英検2級</option>
+            <option value="英検準1級">英検準1級</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+
+        <div class="stats">
+          <span id="countDisplay">登録数: 0</span>
+          <span id="indexDisplay">現在: 0 / 0</span>
+          <span id="levelCountDisplay">英検2級: 0 / 準1級: 0</span>
+        </div>
+      </section>
+
+      <section class="test-start-card">
+        <h2 class="section-title">単語テスト</h2>
+        <p class="hint">25問区切りでテストします。テスト中は画面がテスト専用表示になります。</p>
+        <div class="toolbar">
+          <select id="testLevelSelect">
+            <option value="all">すべてのレベルから出題</option>
+            <option value="英検2級">英検2級から出題</option>
+            <option value="英検準1級">英検準1級から出題</option>
+            <option value="その他">その他から出題</option>
+          </select>
+          <button id="startTestBtn">25問テスト開始</button>
+        </div>
+      </section>
+
+      <section class="form-card">
+        <h2 class="section-title">単語を追加</h2>
+        <div class="form-row">
+          <input id="wordInput" type="text" placeholder="例: acquire" />
+          <input id="meaningInput" type="text" placeholder="例: 獲得する" />
+          <select id="levelInput">
+            <option value="英検2級">英検2級</option>
+            <option value="英検準1級">英検準1級</option>
+            <option value="その他">その他</option>
+          </select>
+          <button id="addBtn">1個追加</button>
+        </div>
+
+        <div class="bulk-box">
+          <h3 class="section-title">まとめて追加</h3>
+          <p class="hint">1行に1単語ずつ、<code>英単語,日本語</code> または <code>英単語 日本語</code> の形で入力できます。</p>
+          <textarea id="bulkInput" placeholder="例：&#10;acquire,獲得する&#10;abstract,抽象的な&#10;relevant 関連のある"></textarea>
+          <div class="toolbar">
+            <select id="bulkLevelInput">
+              <option value="英検2級">英検2級</option>
+              <option value="英検準1級" selected>英検準1級</option>
+              <option value="その他">その他</option>
+            </select>
+            <button id="bulkAddBtn">まとめて追加</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="file-card">
+        <h2 class="section-title">ファイルから単語を追加</h2>
+        <p class="hint">
+          CSVかJSONファイルを選んで追加できます。CSVは <code>word,meaning,level</code> の形式がおすすめ。<br />
+          例：<code>acquire,獲得する,英検準1級</code> / <code>abandon,放棄する,英検2級</code>
+        </p>
+
+        <div class="file-row">
+          <input id="fileInput" type="file" accept=".csv,.json,text/csv,application/json" />
+          <button id="importFileBtn">ファイルから追加</button>
+        </div>
+
+        <div class="toolbar">
+          <button class="secondary" id="downloadTemplateBtn">CSVテンプレを作る</button>
+          <button class="secondary" id="exportCsvBtn">登録単語をCSV保存</button>
+        </div>
+      </section>
+
+      <section class="list-card">
+        <h2 class="section-title">間違ったリスト</h2>
+        <p class="hint">テストで「間違い」を押した単語がここに入り、間違えた回数も保存されます。</p>
+        <div id="mistakeFolder" class="mistake-folder" style="display: none;">
+          <button class="mistake-folder-button" id="mistakeFolderBtn" type="button">
+            <span id="mistakeFolderTitle">📁 間違った単語リスト</span>
+            <span id="mistakeFolderState">開く</span>
+          </button>
+        </div>
+        <div id="mistakeListWrapper" class="mistake-list-wrapper">
+          <ul id="mistakeList" class="compact-list"></ul>
+        </div>
+        <div class="toolbar">
+          <button class="secondary" id="startMistakeTestBtn">間違った単語だけで再テスト</button>
+          <button class="danger" id="resetMistakesBtn">間違ったリストをリセット</button>
+        </div>
+      </section>
+
+      <section class="list-card">
+        <h2 class="section-title">登録した単語</h2>
+        <p class="hint">登録した単語が4つ以上ある場合は、フォルダのようにまとめて表示します。</p>
+        <div id="wordFolder" class="mistake-folder" style="display: none;">
+          <button class="mistake-folder-button" id="wordFolderBtn" type="button">
+            <span id="wordFolderTitle">📁 登録した単語リスト</span>
+            <span id="wordFolderState">開く</span>
+          </button>
+        </div>
+        <div id="wordListWrapper" class="mistake-list-wrapper">
+          <ul id="wordList" class="compact-list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="test-screen" id="testScreen">
+      <div class="test-header">
+        <h1>単語テスト</h1>
+        <div class="progress-box">
+          <span id="testProgressDisplay">1 / 25</span>
+          <span id="testScoreDisplay">正解: 0 / 間違い: 0</span>
+        </div>
+      </div>
+
+      <div class="test-card">
+        <div class="test-main">
+          <div class="label">この単語の意味は？</div>
+          <div class="level-badge" id="testLevelDisplay">レベル</div>
+          <div class="test-word" id="testWordDisplay">word</div>
+          <div class="test-answer" id="testAnswerDisplay"></div>
+        </div>
+
+        <div class="test-controls">
+          <button id="showTestAnswerBtn">答えを見る</button>
+          <button class="secondary" id="speakTestBtn">発音を聞く</button>
+        </div>
+
+        <div class="judge-row" id="judgeRow" style="display: none;">
+          <button class="correct" id="correctBtn">正解</button>
+          <button class="wrong" id="wrongBtn">間違い</button>
+        </div>
+
+        <div class="test-stats">
+          <span>25問ごとに結果を表示</span>
+        </div>
+      </div>
+
+      <div class="test-controls">
+        <button class="secondary" id="quitTestBtn">テストを終了する</button>
+      </div>
+    </section>
+
+    <section class="result-screen" id="resultScreen">
+      <div class="test-header">
+        <h1>テスト結果</h1>
+      </div>
+
+      <div class="result-card">
+        <div class="result-score" id="resultScoreDisplay">0 / 25</div>
+        <p class="result-summary" id="resultSummaryDisplay">結果を表示します</p>
+
+        <h2 class="section-title">今回間違えた単語</h2>
+        <ul id="testWrongList"></ul>
+
+        <div class="result-actions">
+          <button id="restartTestBtn">もう一度25問テスト</button>
+          <button class="secondary" id="backToHomeBtn">通常画面に戻る</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaultWords = [
+      { word: "apple", meaning: "りんご", level: "その他" },
+      { word: "study", meaning: "勉強する", level: "その他" },
+      { word: "future", meaning: "未来", level: "その他" }
+    ];
+
+    const BUILT_IN_WORDS_LOADED_KEY = "builtInWordsLoaded_pre1_500_v1";
+    const PRESET_EIKEN_PRE1_WORDS_TEXT = `abandon	放棄する
+abolish	廃止する
+absorb	吸収する
+abstract	抽象的な
+abundant	豊富な
+accelerate	加速する
+access	利用する、接近
+accessible	利用しやすい
+accommodate	収容する、対応する
+accompany	同行する
+accomplish	成し遂げる
+accumulate	蓄積する
+accurate	正確な
+accuse	非難する
+acknowledge	認める
+acquire	獲得する
+adapt	適応する
+adequate	十分な
+adhere	固守する、付着する
+adjacent	隣接した
+adjust	調整する
+administer	管理する、施行する
+admire	賞賛する
+admit	認める
+adolescent	青年期の、若者
+adopt	採用する、養子にする
+advance	前進、進歩させる
+adverse	不利な、有害な
+advocate	支持する、提唱者
+affect	影響する
+affluent	裕福な
+agenda	議題
+aggressive	攻撃的な、積極的な
+aid	援助、援助する
+alert	警戒した、警告する
+alien	外国の、異質な
+allocate	割り当てる
+alter	変える
+alternative	代替の、選択肢
+ambiguous	あいまいな
+ambitious	野心的な
+amend	修正する
+analysis	分析
+analyze	分析する
+ancestor	祖先
+annual	年1回の、年間の
+anticipate	予期する
+anxiety	不安
+apparent	明らかな、見かけの
+appeal	訴える、魅力
+appendix	付録
+appliance	電化製品
+applicant	応募者
+apply	適用する、申し込む
+appoint	任命する
+appreciate	感謝する、正しく理解する
+approach	接近、取り組み方
+appropriate	適切な
+approve	承認する
+approximate	おおよその
+arbitrary	任意の、独断的な
+architecture	建築、構造
+arise	生じる
+artificial	人工の
+aspect	側面
+assemble	組み立てる、集まる
+assert	主張する
+assess	評価する
+assign	割り当てる
+assist	援助する
+assume	想定する、引き受ける
+astonish	驚かせる
+athletic	運動能力のある
+atmosphere	雰囲気、大気
+attach	取り付ける、愛着を持たせる
+attain	達成する
+attitude	態度
+attribute	〜のせいにする、属性
+authority	権威、当局
+authorize	許可する
+available	利用できる
+aware	気づいている
+barrier	障壁
+behalf	代理
+beneficial	有益な
+bias	偏見、先入観
+bind	縛る、結びつける
+bond	絆、結合
+boost	押し上げる、後押し
+boundary	境界
+brief	短い、概要
+burden	負担
+calculate	計算する
+capable	能力がある
+capacity	能力、収容力
+capture	捕らえる、捉える
+career	職業、経歴
+category	部類
+cease	やめる、終わる
+ceremony	儀式
+challenge	難題、挑戦する
+characteristic	特徴
+circulate	循環する、広まる
+circumstance	状況
+cite	引用する
+civil	市民の、民間の
+claim	主張する、請求
+clarify	明確にする
+clue	手がかり
+collapse	崩壊する
+colleague	同僚
+combine	組み合わせる
+commerce	商業
+commit	約束する、犯す
+commitment	約束、献身
+commodity	商品
+communicate	伝達する
+community	地域社会
+companion	仲間
+compare	比較する
+compatible	互換性のある、相性がよい
+compensate	補償する、埋め合わせる
+compete	競争する
+competent	有能な
+compile	編集する、集める
+complex	複雑な
+component	構成要素
+compose	構成する、作曲する
+compound	混合物、複合の
+comprehensive	包括的な
+comprise	構成する、〜から成る
+compromise	妥協、妥協する
+conceal	隠す
+concede	認める
+concept	概念
+concern	懸念、関係する
+conclude	結論づける
+concrete	具体的な、コンクリート
+conduct	実施する、行動
+conference	会議
+confine	制限する、閉じ込める
+confirm	確認する
+conflict	対立、衝突
+conform	従う、適合する
+confront	直面する
+confuse	混乱させる
+conscious	意識している
+consequence	結果
+considerable	かなりの
+consistent	一貫した
+constant	絶え間ない、一定の
+constitute	構成する
+construct	建設する、構成する
+consult	相談する
+consume	消費する
+contemporary	現代の、同時代の
+context	文脈、状況
+contract	契約、契約する
+contradict	矛盾する、反論する
+contrary	反対の
+contribute	貢献する
+controversy	論争
+conventional	従来の、伝統的な
+convert	変換する、改宗する
+convince	納得させる
+cooperate	協力する
+coordinate	調整する、座標
+core	中心、核心
+corporation	企業、法人
+correspond	対応する、一致する
+criterion	基準
+crucial	極めて重要な
+cultivate	育てる、耕す
+currency	通貨、流通
+decade	10年
+decay	腐敗する、衰える
+decline	減少する、断る
+dedicate	捧げる
+defeat	打ち負かす
+defect	欠陥
+deficiency	不足、欠乏
+define	定義する
+definite	明確な
+deliberate	意図的な、慎重な
+deliver	配達する、述べる
+demand	要求、需要
+demonstrate	証明する、実演する
+dense	密集した、濃い
+deny	否定する
+depend	依存する
+depress	落ち込ませる、低下させる
+deprive	奪う
+derive	由来する、引き出す
+deserve	値する
+designate	指定する
+desperate	必死の、絶望的な
+detect	見つける、探知する
+determine	決定する
+device	装置、工夫
+devote	ささげる
+differ	異なる
+dimension	寸法、側面
+diminish	減少する、弱まる
+disadvantage	不利、欠点
+discipline	規律、分野
+disclose	明らかにする
+discount	割引、軽視する
+disguise	変装させる、隠す
+dismiss	退ける、解雇する
+display	表示する、展示
+dispose	処分する、配置する
+dispute	論争、異議を唱える
+distinct	明確に異なる
+distinguish	区別する
+distribute	分配する
+diverse	多様な
+domestic	国内の、家庭の
+dominant	支配的な
+dramatic	劇的な
+duration	期間
+dynamic	動的な、活発な
+economy	経済、節約
+efficient	効率的な
+elaborate	入念な、詳しく説明する
+elderly	高齢の
+elect	選出する
+eliminate	排除する
+emerge	現れる
+emission	排出
+emphasis	強調
+employ	雇う、用いる
+enable	可能にする
+encounter	出会う、遭遇
+encourage	励ます、促す
+endure	耐える
+enforce	施行する、強制する
+enhance	高める、強化する
+enormous	巨大な
+ensure	確実にする
+enterprise	企業、事業
+entire	全体の
+environment	環境
+equip	装備する
+equivalent	同等の
+era	時代
+establish	確立する、設立する
+estimate	見積もる、推定
+ethic	倫理
+evaluate	評価する
+eventually	最終的に
+evidence	証拠
+evident	明らかな
+evolve	進化する、発展する
+exceed	超える
+exclude	除外する
+expand	拡大する
+expedition	探検、遠征
+expenditure	支出
+expertise	専門知識
+explicit	明白な
+exploit	活用する、搾取する
+expose	さらす、暴露する
+extend	延長する、広げる
+external	外部の
+extraordinary	並外れた
+factor	要因
+federal	連邦の
+fee	料金
+feasible	実行可能な
+feature	特徴、特集する
+fertile	肥沃な、多産の
+finance	財政、資金を出す
+flexible	柔軟な
+fluctuate	変動する
+focus	集中する、焦点
+forecast	予測、予測する
+formulate	策定する、明確に述べる
+foundation	基礎、財団
+framework	枠組み
+frequency	頻度
+function	機能、機能する
+fundamental	基本的な、根本的な
+generate	生成する、生み出す
+gesture	身振り
+global	世界的な
+gradual	徐々の
+grant	与える、助成金
+guarantee	保証する、保証
+guideline	指針
+habitat	生息地
+hazard	危険
+hence	したがって
+hierarchy	階層
+highlight	強調する、見どころ
+hypothesis	仮説
+identical	同一の
+identify	特定する、身元を確認する
+ignorance	無知
+illustrate	説明する、例示する
+immense	莫大な
+immigrant	移民
+impact	影響、衝撃
+implement	実施する、道具
+implication	含意、影響
+imply	暗に意味する
+impose	課す、押しつける
+incentive	動機、報奨
+incline	傾向がある、傾ける
+income	収入
+incorporate	組み込む
+indicate	示す
+individual	個人の、個人
+inevitable	避けられない
+infer	推測する
+influence	影響、影響する
+infrastructure	社会基盤
+ingredient	材料、成分
+inherent	本来備わった
+initial	最初の
+initiative	主導権、取り組み
+innovate	革新する
+input	入力、投入
+inspect	検査する
+install	設置する、インストールする
+instance	例
+institute	設立する、機関
+institution	機関、制度
+integrate	統合する
+intense	激しい
+interact	相互作用する
+internal	内部の
+interpret	解釈する
+interrupt	邪魔する、中断する
+interval	間隔
+intervention	介入
+intimate	親密な
+invest	投資する
+investigate	調査する
+involve	含む、関与させる
+isolate	孤立させる
+issue	問題、発行する
+justify	正当化する
+labor	労働
+lack	不足、不足する
+landscape	景観、風景
+launch	開始する、打ち上げる
+legal	法的な
+legislation	法律、立法
+leisure	余暇
+liberal	自由主義の、寛大な
+license	免許、許可する
+literally	文字通り
+logic	論理
+maintain	維持する、主張する
+majority	大多数
+manifest	明らかにする、明白な
+manufacture	製造する、製造
+margin	余白、差
+massive	巨大な、大規模な
+mature	成熟した、成熟する
+maximize	最大化する
+measure	測定する、対策
+mechanism	仕組み
+mediate	仲裁する
+medical	医療の
+medium	媒体、中間の
+mental	精神の
+mere	ほんの、単なる
+method	方法
+migrate	移住する
+military	軍事の
+minority	少数派
+mode	方法、様式
+modify	修正する
+monitor	監視する、モニター
+motive	動機
+mutual	相互の
+neglect	怠る、無視
+negotiate	交渉する
+neutral	中立の
+nevertheless	それにもかかわらず
+notion	概念、考え
+obligation	義務
+observe	観察する、守る
+obtain	得る、入手する
+occupy	占める、占領する
+occur	起こる
+odd	奇妙な、奇数の
+offset	相殺する、埋め合わせる
+ongoing	進行中の
+operate	操作する、運営する
+opponent	相手、反対者
+oppose	反対する
+option	選択肢
+ordinary	普通の
+organize	組織する、整理する
+outcome	結果
+output	出力、産出
+overall	全体的な
+overcome	克服する
+overlap	重なる
+overseas	海外の、海外へ
+panel	委員会、パネル
+participate	参加する
+particular	特定の、特別な
+passive	受動的な
+patent	特許
+perceive	知覚する、理解する
+percent	割合、パーセント
+perspective	視点、見方
+phenomenon	現象
+philosophy	哲学
+physical	身体の、物理的な
+policy	政策、方針
+potential	潜在的な、可能性
+practical	実用的な
+precise	正確な
+predict	予測する
+preliminary	予備の、事前の
+preserve	保存する、保護する
+previous	前の
+primary	主要な、初期の
+prime	主要な、最盛期
+priority	優先事項
+proceed	進む
+process	過程、処理する
+prohibit	禁止する
+promote	促進する、昇進させる
+prompt	促す、即座の
+proper	適切な
+proportion	割合、均衡
+prospect	見込み、展望
+prosperity	繁栄
+protocol	手順、規約
+psychology	心理学
+publish	出版する、公開する
+purchase	購入する
+qualify	資格を与える、適任である
+quantity	量
+radical	急進的な、根本的な
+range	範囲
+ratio	比率
+react	反応する
+recover	回復する
+recruit	採用する、新入社員
+reduction	削減、減少
+reflect	反映する、熟考する
+reform	改革、改革する
+regard	見なす、尊重
+region	地域
+register	登録する
+regulate	規制する、調整する
+reinforce	強化する
+reject	拒否する
+relate	関係する
+release	解放する、発表する
+relevant	関連のある
+reliable	信頼できる
+reluctant	気が進まない
+rely	頼る
+remarkable	注目すべき、すばらしい
+remove	取り除く
+require	要求する、必要とする
+research	研究、調査する
+reside	住む
+resolve	解決する、決意する
+resource	資源、資料
+respond	反応する、返答する
+restore	回復する、復元する
+restrict	制限する
+retain	保持する
+reveal	明らかにする
+reverse	逆にする、逆
+revise	改訂する
+rigid	硬直した、厳格な
+role	役割
+route	経路
+rural	田舎の
+scheme	計画、仕組み
+scope	範囲
+secure	確保する、安全な
+seek	求める
+sequence	連続、順序
+shift	変化、移す
+significant	重要な、かなりの
+simulate	模擬する
+site	場所、用地
+sophisticated	洗練された、高度な
+source	源、出典
+specific	特定の、具体的な
+specify	明記する
+sphere	領域、球
+stable	安定した
+status	状態、地位
+strategy	戦略
+structure	構造
+subsequent	その後の
+substitute	代用する、代用品
+subtle	微妙な
+sufficient	十分な`;
+
+    let words = JSON.parse(localStorage.getItem("words")) || defaultWords;
+    words = words.map(item => ({
+      word: item.word || "",
+      meaning: item.meaning || "",
+      level: item.level || "その他"
+    }));
+
+    let mistakeStats = JSON.parse(localStorage.getItem("mistakeStats")) || {};
+    let currentIndex = 0;
+    let isMeaningVisible = false;
+    let currentFilter = "all";
+    let lastTestLevel = "all";
+    let isMistakeListOpen = false;
+    let isWordListOpen = false;
+
+    let testState = {
+      questions: [],
+      currentIndex: 0,
+      correct: 0,
+      wrong: 0,
+      isAnswerVisible: false,
+      results: [],
+      mode: "normal"
+    };
+
+    const wordDisplay = document.getElementById("wordDisplay");
+    const meaningDisplay = document.getElementById("meaningDisplay");
+    const levelDisplay = document.getElementById("levelDisplay");
+    const cardLabel = document.getElementById("cardLabel");
+    const showMeaningBtn = document.getElementById("showMeaningBtn");
+    const speakCurrentBtn = document.getElementById("speakCurrentBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const addBtn = document.getElementById("addBtn");
+    const importFileBtn = document.getElementById("importFileBtn");
+    const downloadTemplateBtn = document.getElementById("downloadTemplateBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const startTestBtn = document.getElementById("startTestBtn");
+    const startMistakeTestBtn = document.getElementById("startMistakeTestBtn");
+    const showTestAnswerBtn = document.getElementById("showTestAnswerBtn");
+    const speakTestBtn = document.getElementById("speakTestBtn");
+    const correctBtn = document.getElementById("correctBtn");
+    const wrongBtn = document.getElementById("wrongBtn");
+    const quitTestBtn = document.getElementById("quitTestBtn");
+    const restartTestBtn = document.getElementById("restartTestBtn");
+    const backToHomeBtn = document.getElementById("backToHomeBtn");
+    const resetMistakesBtn = document.getElementById("resetMistakesBtn");
+
+    const wordInput = document.getElementById("wordInput");
+    const meaningInput = document.getElementById("meaningInput");
+    const levelInput = document.getElementById("levelInput");
+    const bulkInput = document.getElementById("bulkInput");
+    const bulkLevelInput = document.getElementById("bulkLevelInput");
+    const bulkAddBtn = document.getElementById("bulkAddBtn");
+    const fileInput = document.getElementById("fileInput");
+    const levelFilter = document.getElementById("levelFilter");
+    const testLevelSelect = document.getElementById("testLevelSelect");
+
+    const wordList = document.getElementById("wordList");
+    const wordFolder = document.getElementById("wordFolder");
+    const wordFolderBtn = document.getElementById("wordFolderBtn");
+    const wordFolderTitle = document.getElementById("wordFolderTitle");
+    const wordFolderState = document.getElementById("wordFolderState");
+    const wordListWrapper = document.getElementById("wordListWrapper");
+    const mistakeList = document.getElementById("mistakeList");
+    const mistakeFolder = document.getElementById("mistakeFolder");
+    const mistakeFolderBtn = document.getElementById("mistakeFolderBtn");
+    const mistakeFolderTitle = document.getElementById("mistakeFolderTitle");
+    const mistakeFolderState = document.getElementById("mistakeFolderState");
+    const mistakeListWrapper = document.getElementById("mistakeListWrapper");
+    const testWrongList = document.getElementById("testWrongList");
+    const countDisplay = document.getElementById("countDisplay");
+    const indexDisplay = document.getElementById("indexDisplay");
+    const levelCountDisplay = document.getElementById("levelCountDisplay");
+
+    const testScreen = document.getElementById("testScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const testProgressDisplay = document.getElementById("testProgressDisplay");
+    const testScoreDisplay = document.getElementById("testScoreDisplay");
+    const testLevelDisplay = document.getElementById("testLevelDisplay");
+    const testWordDisplay = document.getElementById("testWordDisplay");
+    const testAnswerDisplay = document.getElementById("testAnswerDisplay");
+    const judgeRow = document.getElementById("judgeRow");
+    const resultScoreDisplay = document.getElementById("resultScoreDisplay");
+    const resultSummaryDisplay = document.getElementById("resultSummaryDisplay");
+
+    function saveWords() {
+      localStorage.setItem("words", JSON.stringify(words));
+    }
+
+    function loadBuiltInWordsOnFirstVisit() {
+      if (localStorage.getItem(BUILT_IN_WORDS_LOADED_KEY) === "true") {
+        return;
+      }
+
+      const importedWords = getPresetEikenPre1Words();
+      const result = addManyWords(importedWords);
+
+      localStorage.setItem(BUILT_IN_WORDS_LOADED_KEY, "true");
+      saveWords();
+      updateCard();
+      renderList();
+      renderMistakeList();
+
+      console.log(`英検準1級相当の初期単語を${result.added}個追加しました。スキップ: ${result.skipped}個`);
+    }
+
+    function getPresetEikenPre1Words() {
+      const tab = String.fromCharCode(9);
+      const newline = String.fromCharCode(10);
+
+      return PRESET_EIKEN_PRE1_WORDS_TEXT
+        .trim()
+        .split(newline)
+        .map(line => {
+          const parts = line.split(tab);
+          return {
+            word: parts[0] ? parts[0].trim() : "",
+            meaning: parts[1] ? parts[1].trim() : "",
+            level: "英検準1級"
+          };
+        });
+    }
+
+    function getFilteredWords() {
+      if (currentFilter === "all") return words;
+      return words.filter(item => item.level === currentFilter);
+    }
+
+    function updateCard() {
+      const filteredWords = getFilteredWords();
+
+      if (filteredWords.length === 0) {
+        wordDisplay.textContent = "単語なし";
+        meaningDisplay.textContent = "単語を追加するか、フィルターを変更してね";
+        levelDisplay.textContent = currentFilter === "all" ? "レベルなし" : currentFilter;
+        cardLabel.textContent = "単語";
+        countDisplay.textContent = `登録数: ${words.length}`;
+        indexDisplay.textContent = "現在: 0 / 0";
+        updateLevelCounts();
+        return;
+      }
+
+      if (currentIndex >= filteredWords.length) {
+        currentIndex = 0;
+      }
+
+      const currentWord = filteredWords[currentIndex];
+      wordDisplay.textContent = currentWord.word;
+      meaningDisplay.textContent = isMeaningVisible ? currentWord.meaning : "意味を表示ボタンで確認";
+      levelDisplay.textContent = currentWord.level || "その他";
+      cardLabel.textContent = isMeaningVisible ? "答え" : "単語";
+      showMeaningBtn.textContent = isMeaningVisible ? "意味を隠す" : "意味を表示";
+      countDisplay.textContent = `登録数: ${words.length}`;
+      indexDisplay.textContent = `現在: ${currentIndex + 1} / ${filteredWords.length}`;
+      updateLevelCounts();
+    }
+
+    function updateLevelCounts() {
+      const eiken2Count = words.filter(item => item.level === "英検2級").length;
+      const pre1Count = words.filter(item => item.level === "英検準1級").length;
+      levelCountDisplay.textContent = `英検2級: ${eiken2Count} / 準1級: ${pre1Count}`;
+    }
+
+    function renderList() {
+      wordList.innerHTML = "";
+      updateWordFolderState(words.length);
+
+      if (words.length === 0) {
+        wordList.innerHTML = '<p class="empty">まだ単語が登録されていません</p>';
+        return;
+      }
+
+      words.forEach((item, index) => {
+        const li = document.createElement("li");
+
+        const textBox = document.createElement("div");
+        textBox.innerHTML = `
+          <div class="item-word">${escapeHtml(item.word)}</div>
+          <div class="item-meaning">${escapeHtml(item.meaning)}</div>
+          <div class="item-level">${escapeHtml(item.level || "その他")}</div>
+        `;
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "削除";
+        deleteBtn.className = "danger";
+        deleteBtn.addEventListener("click", () => deleteWord(index));
+
+        li.appendChild(textBox);
+        li.appendChild(deleteBtn);
+        wordList.appendChild(li);
+      });
+    }
+
+    function updateWordFolderState(wordCount) {
+      if (wordCount >= 4) {
+        wordFolder.style.display = "block";
+        wordFolderTitle.textContent = `📁 登録した単語リスト（${wordCount}個）`;
+        wordFolderState.textContent = isWordListOpen ? "閉じる" : "開く";
+        wordListWrapper.classList.toggle("collapsed", !isWordListOpen);
+      } else {
+        wordFolder.style.display = "none";
+        wordListWrapper.classList.remove("collapsed");
+      }
+    }
+
+    function toggleWordFolder() {
+      isWordListOpen = !isWordListOpen;
+      renderList();
+    }
+
+    function renderMistakeList() {
+      mistakeList.innerHTML = "";
+      const mistakes = Object.entries(mistakeStats)
+        .map(([key, value]) => ({ key, ...value }))
+        .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word));
+
+      updateMistakeFolderState(mistakes.length);
+
+      if (mistakes.length === 0) {
+        mistakeList.innerHTML = '<p class="empty">まだ間違った単語はありません</p>';
+        return;
+      }
+
+      mistakes.forEach(item => {
+        const li = document.createElement("li");
+
+        const textBox = document.createElement("div");
+        textBox.className = "compact-mistake-row";
+        textBox.innerHTML = `
+          <div class="compact-word-block">
+            <span class="item-word">${escapeHtml(item.word)}</span>
+            <span class="item-meaning">${escapeHtml(item.meaning)}</span>
+          </div>
+          <div class="compact-badges">
+            <span class="item-level">${escapeHtml(item.level || "その他")}</span>
+            <span class="mistake-count">間違い ${item.count}回</span>
+          </div>
+        `;
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "削除";
+        deleteBtn.className = "secondary";
+        deleteBtn.addEventListener("click", () => deleteMistake(item.key));
+
+        li.appendChild(textBox);
+        li.appendChild(deleteBtn);
+        mistakeList.appendChild(li);
+      });
+    }
+
+    function updateMistakeFolderState(mistakeCount) {
+      if (mistakeCount >= 4) {
+        mistakeFolder.style.display = "block";
+        mistakeFolderTitle.textContent = `📁 間違った単語リスト（${mistakeCount}個）`;
+        mistakeFolderState.textContent = isMistakeListOpen ? "閉じる" : "開く";
+        mistakeListWrapper.classList.toggle("collapsed", !isMistakeListOpen);
+      } else {
+        mistakeFolder.style.display = "none";
+        mistakeListWrapper.classList.remove("collapsed");
+      }
+    }
+
+    function toggleMistakeFolder() {
+      isMistakeListOpen = !isMistakeListOpen;
+      renderMistakeList();
+    }
+
+    function addBulkWordsFromText() {
+      const text = bulkInput.value.trim();
+      const level = bulkLevelInput.value;
+
+      if (!text) {
+        alert("追加したい単語を入力してね");
+        return;
+      }
+
+      const importedWords = parseBulkWords(text, level);
+      const result = addManyWords(importedWords);
+
+      if (result.added === 0) {
+        alert(`追加できる単語がありませんでした。重複・不正データ: ${result.skipped}個`);
+        return;
+      }
+
+      bulkInput.value = "";
+      currentFilter = "all";
+      levelFilter.value = "all";
+      currentIndex = Math.max(words.length - result.added, 0);
+      isMeaningVisible = false;
+      saveWords();
+      updateCard();
+      renderList();
+
+      alert(`${result.added}個追加しました。重複・不正データは${result.skipped}個スキップしました。`);
+    }
+
+    function parseBulkWords(text, level) {
+      const newline = String.fromCharCode(10);
+      const carriageReturn = String.fromCharCode(13);
+      const tab = String.fromCharCode(9);
+
+      return text
+        .replaceAll(carriageReturn, "")
+        .split(newline)
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
+        .map(line => {
+          let word = "";
+          let meaning = "";
+          const commaIndex = line.indexOf(",");
+          const tabIndex = line.indexOf(tab);
+          const normalSpaceIndex = line.indexOf(" ");
+          const fullSpaceIndex = line.indexOf("　");
+          const spaceCandidates = [normalSpaceIndex, fullSpaceIndex].filter(index => index >= 0);
+          const spaceIndex = spaceCandidates.length > 0 ? Math.min(...spaceCandidates) : -1;
+
+          if (commaIndex >= 0) {
+            word = line.slice(0, commaIndex).trim();
+            meaning = line.slice(commaIndex + 1).trim();
+          } else if (tabIndex >= 0) {
+            word = line.slice(0, tabIndex).trim();
+            meaning = line.slice(tabIndex + 1).trim();
+          } else if (spaceIndex >= 0) {
+            word = line.slice(0, spaceIndex).trim();
+            meaning = line.slice(spaceIndex + 1).trim();
+          }
+
+          return { word, meaning, level };
+        });
+    }
+
+    function addWord() {
+      const word = wordInput.value.trim();
+      const meaning = meaningInput.value.trim();
+      const level = levelInput.value;
+
+      if (!word || !meaning) {
+        alert("単語と意味を両方入力してね");
+        return;
+      }
+
+      if (isDuplicateWord(word)) {
+        alert("この単語はすでに登録されています");
+        return;
+      }
+
+      words.push({ word, meaning, level });
+      saveWords();
+
+      wordInput.value = "";
+      meaningInput.value = "";
+      currentFilter = "all";
+      levelFilter.value = "all";
+      currentIndex = words.length - 1;
+      isMeaningVisible = false;
+
+      updateCard();
+      renderList();
+    }
+
+    function importWordsFromFile() {
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("CSVかJSONファイルを選んでね");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        try {
+          const text = reader.result;
+          const importedWords = file.name.toLowerCase().endsWith(".json")
+            ? parseJsonWords(text)
+            : parseCsvWords(text);
+
+          const result = addManyWords(importedWords);
+          currentFilter = "all";
+          levelFilter.value = "all";
+          currentIndex = Math.max(words.length - result.added, 0);
+          isMeaningVisible = false;
+          saveWords();
+          updateCard();
+          renderList();
+
+          alert(`${result.added}個追加しました。重複・不正データは${result.skipped}個スキップしました。`);
+        } catch (error) {
+          alert("ファイルを読み込めませんでした。形式を確認してね。\n" + error.message);
+        }
+      };
+
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function addManyWords(newWords) {
+      let added = 0;
+      let skipped = 0;
+
+      newWords.forEach(item => {
+        const word = String(item.word || "").trim();
+        const meaning = String(item.meaning || "").trim();
+        const level = normalizeLevel(item.level || "その他");
+
+        if (!word || !meaning || isDuplicateWord(word)) {
+          skipped++;
+          return;
+        }
+
+        words.push({ word, meaning, level });
+        added++;
+      });
+
+      return { added, skipped };
+    }
+
+    function parseJsonWords(text) {
+      const data = JSON.parse(text);
+      const list = Array.isArray(data) ? data : data.words;
+
+      if (!Array.isArray(list)) {
+        throw new Error("JSONは配列、または { words: [...] } の形にしてね");
+      }
+
+      return list.map(item => ({
+        word: item.word,
+        meaning: item.meaning,
+        level: item.level
+      }));
+    }
+
+    function parseCsvWords(text) {
+      const lines = text
+        .replace(/^\uFEFF/, "")
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+      if (lines.length === 0) return [];
+
+      const rows = lines.map(parseCsvLine);
+      const firstRow = rows[0].map(cell => cell.toLowerCase());
+      const hasHeader = firstRow.includes("word") || firstRow.includes("meaning") || firstRow.includes("level");
+
+      let wordIndex = 0;
+      let meaningIndex = 1;
+      let levelIndex = 2;
+      let startIndex = 0;
+
+      if (hasHeader) {
+        wordIndex = firstRow.indexOf("word");
+        meaningIndex = firstRow.indexOf("meaning");
+        levelIndex = firstRow.indexOf("level");
+        startIndex = 1;
+
+        if (wordIndex === -1 || meaningIndex === -1) {
+          throw new Error("CSVの見出しには word と meaning が必要です");
+        }
+      }
+
+      return rows.slice(startIndex).map(row => ({
+        word: row[wordIndex],
+        meaning: row[meaningIndex],
+        level: levelIndex >= 0 ? row[levelIndex] : "その他"
+      }));
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const nextChar = line[i + 1];
+
+        if (char === '"' && inQuotes && nextChar === '"') {
+          current += '"';
+          i++;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizeLevel(level) {
+      const text = String(level || "").trim();
+      const lower = text.toLowerCase();
+
+      if (["英検2級", "2級", "eiken2", "eiken grade 2"].includes(lower)) {
+        return "英検2級";
+      }
+
+      if (["英検準1級", "準1級", "準一級", "pre1", "pre-1", "eiken pre1", "eiken pre-1"].includes(lower)) {
+        return "英検準1級";
+      }
+
+      return text || "その他";
+    }
+
+    function isDuplicateWord(word) {
+      return words.some(item => item.word.toLowerCase() === word.toLowerCase());
+    }
+
+    function downloadTemplateCsv() {
+      const csv = [
+        "word,meaning,level",
+        "abandon,放棄する,英検2級",
+        "acquire,獲得する,英検準1級"
+      ].join("\n");
+
+      downloadTextFile(csv, "vocabulary-template.csv");
+    }
+
+    function exportWordsToCsv() {
+      const header = "word,meaning,level";
+      const rows = words.map(item => [item.word, item.meaning, item.level].map(toCsvCell).join(","));
+      const csv = [header, ...rows].join("\n");
+
+      downloadTextFile(csv, "my-vocabulary.csv");
+    }
+
+    function toCsvCell(value) {
+      const text = String(value || "");
+      if (text.includes(",") || text.includes('"') || text.includes("\n")) {
+        return '"' + text.replaceAll('"', '""') + '"';
+      }
+      return text;
+    }
+
+    function downloadTextFile(text, filename) {
+      const blob = new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function deleteWord(index) {
+      words.splice(index, 1);
+
+      if (currentIndex >= getFilteredWords().length) {
+        currentIndex = 0;
+      }
+
+      isMeaningVisible = false;
+      saveWords();
+      updateCard();
+      renderList();
+    }
+
+    function nextWord() {
+      const filteredWords = getFilteredWords();
+      if (filteredWords.length === 0) return;
+      currentIndex = (currentIndex + 1) % filteredWords.length;
+      isMeaningVisible = false;
+      updateCard();
+    }
+
+    function toggleMeaning() {
+      if (getFilteredWords().length === 0) return;
+      isMeaningVisible = !isMeaningVisible;
+      updateCard();
+    }
+
+    function shuffleWords() {
+      for (let i = words.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [words[i], words[j]] = [words[j], words[i]];
+      }
+
+      currentIndex = 0;
+      isMeaningVisible = false;
+      saveWords();
+      updateCard();
+      renderList();
+    }
+
+    function startTest(mode = "normal") {
+      let candidates = [];
+
+      if (mode === "mistakes") {
+        candidates = Object.values(mistakeStats).map(item => ({
+          word: item.word,
+          meaning: item.meaning,
+          level: item.level || "その他"
+        }));
+        lastTestLevel = "mistakes";
+      } else {
+        lastTestLevel = testLevelSelect.value;
+        candidates = lastTestLevel === "all"
+          ? words
+          : words.filter(item => item.level === lastTestLevel);
+      }
+
+      if (candidates.length === 0) {
+        const message = mode === "mistakes"
+          ? "間違ったリストに単語がありません"
+          : "テストできる単語がありません。単語を追加してから始めてね";
+        alert(message);
+        return;
+      }
+
+      const questionCount = Math.min(25, candidates.length);
+      const questions = shuffleArray(candidates).slice(0, questionCount);
+
+      if (questionCount < 25) {
+        alert(`登録単語が${questionCount}個なので、今回は${questionCount}問で開始します`);
+      }
+
+      testState = {
+        questions,
+        currentIndex: 0,
+        correct: 0,
+        wrong: 0,
+        isAnswerVisible: false,
+        results: [],
+        mode
+      };
+
+      document.body.classList.add("test-mode");
+      testScreen.classList.add("active");
+      resultScreen.classList.remove("active");
+      renderTestQuestion();
+    }
+
+    function renderTestQuestion() {
+      if (testState.currentIndex >= testState.questions.length) {
+        finishTest();
+        return;
+      }
+
+      const currentQuestion = testState.questions[testState.currentIndex];
+      testProgressDisplay.textContent = `${testState.currentIndex + 1} / ${testState.questions.length}`;
+      testScoreDisplay.textContent = `正解: ${testState.correct} / 間違い: ${testState.wrong}`;
+      testLevelDisplay.textContent = currentQuestion.level || "その他";
+      testWordDisplay.textContent = currentQuestion.word;
+      testAnswerDisplay.textContent = testState.isAnswerVisible ? currentQuestion.meaning : "";
+      showTestAnswerBtn.style.display = testState.isAnswerVisible ? "none" : "inline-block";
+      judgeRow.style.display = testState.isAnswerVisible ? "flex" : "none";
+    }
+
+    function speakWord(word) {
+      if (!word) return;
+
+      if (!("speechSynthesis" in window)) {
+        alert("このブラウザでは音声読み上げに対応していません");
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-US";
+      utterance.rate = 0.85;
+      utterance.pitch = 1;
+
+      const voices = window.speechSynthesis.getVoices();
+      const englishVoice = voices.find(voice => voice.lang && voice.lang.toLowerCase().startsWith("en"));
+
+      if (englishVoice) {
+        utterance.voice = englishVoice;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentWord() {
+      const filteredWords = getFilteredWords();
+      if (filteredWords.length === 0) return;
+      const currentWord = filteredWords[currentIndex];
+      speakWord(currentWord.word);
+    }
+
+    function speakTestWord() {
+      const currentQuestion = testState.questions[testState.currentIndex];
+      if (!currentQuestion) return;
+      speakWord(currentQuestion.word);
+    }
+
+    function showTestAnswer() {
+      testState.isAnswerVisible = true;
+      renderTestQuestion();
+    }
+
+    function markAnswer(isCorrect) {
+      const currentQuestion = testState.questions[testState.currentIndex];
+
+      if (isCorrect) {
+        testState.correct++;
+
+        if (testState.mode === "mistakes") {
+          recordMistakeRetestCorrect(currentQuestion);
+        }
+      } else {
+        testState.wrong++;
+        addMistake(currentQuestion);
+      }
+
+      testState.results.push({
+        ...currentQuestion,
+        isCorrect
+      });
+
+      testState.currentIndex++;
+      testState.isAnswerVisible = false;
+      renderTestQuestion();
+    }
+
+    function recordMistakeRetestCorrect(wordItem) {
+      const key = wordItem.word.toLowerCase();
+      if (!mistakeStats[key]) return;
+
+      mistakeStats[key].correctStreak = (mistakeStats[key].correctStreak || 0) + 1;
+      mistakeStats[key].lastCorrectAt = new Date().toLocaleString("ja-JP");
+
+      if (mistakeStats[key].correctStreak >= 2) {
+        delete mistakeStats[key];
+      }
+
+      saveMistakes();
+      renderMistakeList();
+    }
+
+    function addMistake(wordItem) {
+      const key = wordItem.word.toLowerCase();
+
+      if (!mistakeStats[key]) {
+        mistakeStats[key] = {
+          word: wordItem.word,
+          meaning: wordItem.meaning,
+          level: wordItem.level || "その他",
+          count: 0,
+          correctStreak: 0,
+          lastWrongAt: ""
+        };
+      }
+
+      mistakeStats[key].word = wordItem.word;
+      mistakeStats[key].meaning = wordItem.meaning;
+      mistakeStats[key].level = wordItem.level || "その他";
+      mistakeStats[key].count += 1;
+      mistakeStats[key].correctStreak = 0;
+      mistakeStats[key].lastWrongAt = new Date().toLocaleString("ja-JP");
+      saveMistakes();
+      renderMistakeList();
+    }
+
+    function finishTest() {
+      testScreen.classList.remove("active");
+      resultScreen.classList.add("active");
+
+      const total = testState.questions.length;
+      const rate = total === 0 ? 0 : Math.round((testState.correct / total) * 100);
+      resultScoreDisplay.textContent = `${testState.correct} / ${total}`;
+      const testTypeText = testState.mode === "mistakes" ? "間違いリスト再テスト" : "通常テスト";
+      resultSummaryDisplay.textContent = `${testTypeText}｜正答率 ${rate}%｜正解 ${testState.correct}問｜間違い ${testState.wrong}問`;
+
+      renderTestWrongList();
+    }
+
+    function renderTestWrongList() {
+      testWrongList.innerHTML = "";
+      const wrongAnswers = testState.results.filter(item => !item.isCorrect);
+
+      if (wrongAnswers.length === 0) {
+        testWrongList.innerHTML = '<p class="empty">今回の間違いはありません。これは強い。</p>';
+        return;
+      }
+
+      wrongAnswers.forEach(item => {
+        const key = item.word.toLowerCase();
+        const count = mistakeStats[key] ? mistakeStats[key].count : 1;
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div>
+            <div class="item-word">${escapeHtml(item.word)}</div>
+            <div class="item-meaning">${escapeHtml(item.meaning)}</div>
+            <div class="item-level">${escapeHtml(item.level || "その他")}</div>
+            <div class="mistake-count">累計間違い ${count}回</div>
+          </div>
+        `;
+        testWrongList.appendChild(li);
+      });
+    }
+
+    function quitTest() {
+      const shouldQuit = confirm("テストを終了して通常画面に戻りますか？途中結果は保存されません。間違ったリストは保存済みです。");
+      if (!shouldQuit) return;
+      backToHome();
+    }
+
+    function backToHome() {
+      document.body.classList.remove("test-mode");
+      testScreen.classList.remove("active");
+      resultScreen.classList.remove("active");
+      updateCard();
+      renderList();
+      renderMistakeList();
+    }
+
+    function restartTest() {
+      if (lastTestLevel === "mistakes") {
+        startTest("mistakes");
+        return;
+      }
+
+      testLevelSelect.value = lastTestLevel;
+      startTest("normal");
+    }
+
+    function deleteMistake(key) {
+      delete mistakeStats[key];
+      saveMistakes();
+      renderMistakeList();
+      renderTestWrongList();
+    }
+
+    function resetMistakes() {
+      const shouldReset = confirm("間違ったリストをすべて削除しますか？");
+      if (!shouldReset) return;
+      mistakeStats = {};
+      isMistakeListOpen = false;
+      saveMistakes();
+      renderMistakeList();
+    }
+
+    function shuffleArray(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    addBtn.addEventListener("click", addWord);
+    bulkAddBtn.addEventListener("click", addBulkWordsFromText);
+    importFileBtn.addEventListener("click", importWordsFromFile);
+    downloadTemplateBtn.addEventListener("click", downloadTemplateCsv);
+    exportCsvBtn.addEventListener("click", exportWordsToCsv);
+    nextBtn.addEventListener("click", nextWord);
+    showMeaningBtn.addEventListener("click", toggleMeaning);
+    speakCurrentBtn.addEventListener("click", speakCurrentWord);
+    shuffleBtn.addEventListener("click", shuffleWords);
+    startTestBtn.addEventListener("click", () => startTest("normal"));
+    startMistakeTestBtn.addEventListener("click", () => startTest("mistakes"));
+    showTestAnswerBtn.addEventListener("click", showTestAnswer);
+    speakTestBtn.addEventListener("click", speakTestWord);
+    correctBtn.addEventListener("click", () => markAnswer(true));
+    wrongBtn.addEventListener("click", () => markAnswer(false));
+    quitTestBtn.addEventListener("click", quitTest);
+    restartTestBtn.addEventListener("click", restartTest);
+    backToHomeBtn.addEventListener("click", backToHome);
+    resetMistakesBtn.addEventListener("click", resetMistakes);
+    mistakeFolderBtn.addEventListener("click", toggleMistakeFolder);
+    wordFolderBtn.addEventListener("click", toggleWordFolder);
+
+    levelFilter.addEventListener("change", () => {
+      currentFilter = levelFilter.value;
+      currentIndex = 0;
+      isMeaningVisible = false;
+      updateCard();
+    });
+
+    wordInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") meaningInput.focus();
+    });
+
+    meaningInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") addWord();
+    });
+
+    updateCard();
+    renderList();
+    renderMistakeList();
+    loadBuiltInWordsOnFirstVisit();
+  </script>
+</body>
+</html>
